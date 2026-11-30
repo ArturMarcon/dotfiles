@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 ShellRoot {
     id: root
@@ -28,5 +29,20 @@ ShellRoot {
 
         DesktopWidgets {
         }
+    }
+
+    // Theme changes: a veil over every screen while it happens
+    Variants {
+        model: Quickshell.screens
+
+        ThemeVeil {
+        }
+    }
+
+    // `qs ipc -p <this file> call theme set hallownest` (or `toggle`)
+    IpcHandler {
+        target: "theme"
+        function set(name: string): void { ThemeSwitcher.switchTo(name); }
+        function toggle(): void { ThemeSwitcher.toggle(); }
     }
 }

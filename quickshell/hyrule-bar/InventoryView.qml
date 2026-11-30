@@ -169,6 +169,7 @@ FocusScope {
 
     property bool showHidden: false
     property int sortMode: 0            // 0: by name, 1: newest first
+    property bool showPreviews: true    // slots show thumbnails, or just the kind's icon
     property real zoom: 1
     readonly property var zoomSteps: [0.7, 0.85, 1, 1.2, 1.45, 1.75]
 
@@ -429,6 +430,19 @@ FocusScope {
         return "other";
     }
 
+    // Drawn icons in icons/inventory, for kinds that have one; the rest get ItemArt.
+    // Hallownest shows one of the game's items for every kind, when they're set up
+    // (scripts/hallownest-assets.py); without them it falls back the same way
+    function iconFor(item) {
+        if (!item) return "";
+        if (Theme.hk) return Theme.art + "items/" + item.kind + ".png";
+        var name = ({
+            dir: "folder", image: "image", pdf: "pdf", archive: "archive", app: "program",
+            doc: "file", code: "file", other: "file"
+        })[item.kind];
+        return name ? Qt.resolvedUrl("icons/inventory/" + name + ".png") : "";
+    }
+
     function artFor(item) {
         if (!item) return "pouch";
         return ({
@@ -448,11 +462,25 @@ FocusScope {
         return name + " · " + humanSize(item.size);
     }
 
-    // A line in the voice of the game's item descriptions
+    // A line in the voice of the game's item descriptions (Hyrule's, or Hallownest's)
     function flavor(item) {
-        if (inTrashRoot) return "Discarded, but not gone yet. It can still be restored.";
+        if (inTrashRoot) return Theme.hk
+            ? "Left behind like a shade. It can still be reclaimed."
+            : "Discarded, but not gone yet. It can still be restored.";
+        if (Theme.hk) return ({
+            dir: "A chamber of the old kingdom. Descend to see what rests inside.",
+            image: "A faded likeness, kept by someone who wished to remember.",
+            video: "A memory, replayed in the dream of a fallen kingdom.",
+            audio: "A song of the old kingdom, still echoing in the dark.",
+            pdf: "Bound records from the archives. Its pages hold forgotten lore.",
+            doc: "A worn journal page. Its notes speak of the roads below.",
+            code: "Strange glyphs in the tongue of the old kingdom's engineers.",
+            archive: "A sealed relic. Break the seal to reach what lies within.",
+            book: "A tome from the Soul Sanctum, its knowledge heavy with age.",
+            app: "A curious charm. Who knows what it does when equipped?"
+        })[item.kind] || "A trinket found in the dark. Its purpose is unclear.";
         return ({
-            dir: "A sturdy chest. Open it to see what's stored inside.",
+            dir: "A well-travelled map. Unroll it to see what's stored inside.",
             image: "A picture, kept safe so it can be admired again.",
             video: "A captured memory. Play it to relive the moment.",
             audio: "A melody waiting to be played.",
@@ -1285,6 +1313,30 @@ FocusScope {
         }
     }
 
+    // Hallownest: the inventory screen's great filigree scrolls in the corners
+    Repeater {
+        model: Theme.hk ? 4 : 0
+
+        Image {
+            id: scroll
+            // Kept small enough to stay clear of the title and the prompts
+            readonly property real size: Math.max(44, Math.min(64, Math.min(inv.width, inv.height) * 0.07))
+            width: size
+            height: size * 195 / 225
+            x: index % 2 === 0 ? 4 : inv.width - width - 4
+            y: index < 2 ? 4 : inv.height - height - 4
+            source: Theme.art + "ui/corner.png"
+            mipmap: true
+            opacity: 0.85
+            transform: Scale {
+                origin.x: scroll.width / 2
+                origin.y: scroll.height / 2
+                xScale: index % 2 === 0 ? 1 : -1
+                yScale: index < 2 ? 1 : -1
+            }
+        }
+    }
+
     InvTabs {
         id: tabs
         x: inv.pad
@@ -1310,7 +1362,7 @@ FocusScope {
         ItemArt {
             width: 30
             height: 30
-            kind: "rupee"
+            kind: Theme.hk ? "geo" : "rupee"
         }
 
         Column {
@@ -1432,6 +1484,51 @@ FocusScope {
                 color: Theme.hudTextDim
             }
 
+            // Previews toggle: thumbnails, or icons only
+            Rectangle {
+                id: previewButton
+                readonly property bool hot: previewArea.containsMouse
+
+                anchors.verticalCenter: parent.verticalCenter
+                width: previewRow.implicitWidth + 24
+                height: 26
+                radius: Theme.hk ? 3 : height / 2
+                color: Theme.hk ? (hot ? "#1affffff" : "transparent") : (hot ? "#f21c1d19" : Theme.invSlot)
+                border.width: Theme.hk ? 0 : 1
+                border.color: hot ? Theme.invGold : Theme.invSlotBorder
+                Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
+
+                Row {
+                    id: previewRow
+                    anchors.centerIn: parent
+                    spacing: 7
+
+                    Glyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: inv.showPreviews ? "tab-pictures" : "apps"
+                        size: 14
+                        color: previewButton.hot ? Theme.invGold : Theme.hudText
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: inv.showPreviews ? "Previews" : "Icons"
+                        font.family: Theme.fontDisplay
+                        font.pixelSize: 12
+                        font.bold: true
+                        color: Theme.hudText
+                    }
+                }
+
+                MouseArea {
+                    id: previewArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: inv.showPreviews = !inv.showPreviews
+                }
+            }
+
             // Sort toggle: by name, or newest first
             Rectangle {
                 id: sortButton
@@ -1441,9 +1538,9 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 width: sortRow.implicitWidth + 24
                 height: 26
-                radius: height / 2
-                color: hot ? "#f21c1d19" : Theme.invSlot
-                border.width: 1
+                radius: Theme.hk ? 3 : height / 2
+                color: Theme.hk ? (hot ? "#1affffff" : "transparent") : (hot ? "#f21c1d19" : Theme.invSlot)
+                border.width: Theme.hk ? 0 : 1
                 border.color: hot ? Theme.invGold : Theme.invSlotBorder
                 Behavior on border.color { ColorAnimation { duration: Theme.animDurationFast } }
 
@@ -1800,7 +1897,7 @@ FocusScope {
             text: inv.deepQuery !== "" ? "Nothing below here matches “" + inv.deepQuery + "”"
                 : inv.query !== "" ? "Nothing here matches “" + inv.query + "”  ·  ⏎ to look in subfolders"
                 : (inv.inTrashRoot ? "The Trash is empty" : "Nothing stored here yet")
-            font.family: Theme.fontDisplay
+            font.family: Theme.fontBook
             font.pixelSize: 17
             font.italic: true
             color: Theme.hudText
@@ -1832,23 +1929,25 @@ FocusScope {
 
         Text {
             anchors.left: parent.left
-            anchors.leftMargin: 18
+            anchors.leftMargin: Theme.hk ? 56 : 18
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - prompts.width - 60
+            width: parent.width - prompts.width - (Theme.hk ? 130 : 60)
             elide: Text.ElideRight
             text: inv.toastText !== "" ? inv.toastText
                 : (inv.markedCount > 0 ? inv.markedCount + " marked  ·  Esc to clear" : "Right-click for more")
-            font.family: Theme.fontDisplay
-            font.pixelSize: 13
+            font.family: Theme.hk ? Theme.fontBook : Theme.fontDisplay
+            font.pixelSize: Theme.hk ? 15 : 13
             font.bold: inv.toastText !== ""
             font.italic: inv.toastText === ""
-            color: inv.toastError ? "#b3202e" : (inv.toastText !== "" ? Theme.invInk : Theme.invInkSoft)
+            // on the black band in Hallownest, on cream in Hyrule
+            color: inv.toastError ? (Theme.hk ? Theme.crimson : "#b3202e")
+                : (inv.toastText !== "" ? (Theme.hk ? "#ffffff" : Theme.invInk) : (Theme.hk ? Theme.hudTextDim : Theme.invInkSoft))
         }
 
         Row {
             id: prompts
             anchors.right: parent.right
-            anchors.rightMargin: 18
+            anchors.rightMargin: Theme.hk ? 56 : 18
             anchors.verticalCenter: parent.verticalCenter
             spacing: 22
 

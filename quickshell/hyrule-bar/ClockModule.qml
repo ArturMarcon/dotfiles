@@ -4,8 +4,9 @@ import Quickshell
 import Quickshell._Window
 import Quickshell.Hyprland
 
-// Time set like one of the game's area titles: serif between fading rules.
-// Clicking opens the month in the pause-menu style.
+// Time set like one of the game's area titles: serif between fading rules
+// (in Hallownest, the filigree arms either side of the Knight's mask on the
+// game's menus). Clicking opens the month in the pause-menu style.
 Item {
     id: clockRoot
     implicitWidth: row.implicitWidth
@@ -95,13 +96,31 @@ Item {
         spacing: 10
 
         Rule {
+            visible: !arms.ready
             anchors.verticalCenter: parent.verticalCenter
             width: clockRoot.compact ? 26 : 70
             fadeLeft: true
             opacity: clockRoot.lit ? 1 : 0.8
         }
 
+        // Hallownest: the left arm of the mask line (366x71: arms at x 0-148 and
+        // 216-366, y 28-56)
+        Image {
+            id: arms
+            readonly property bool ready: Theme.hk && status === Image.Ready
+            visible: ready
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 2
+            width: clockRoot.compact ? 44 : 104
+            height: width * 28 / 148
+            source: Theme.hk ? Theme.art + "ui/mask-line.png" : ""
+            sourceClipRect: Qt.rect(0, 28, 148, 28)
+            mipmap: true
+            opacity: clockRoot.lit ? 1 : 0.85
+        }
+
         Glyph {
+            visible: !Theme.hk
             anchors.verticalCenter: parent.verticalCenter
             name: clockRoot.isDaytime ? "sun" : "moon"
             size: 15
@@ -112,26 +131,39 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: clockRoot.timeStr
             font.family: Theme.fontDisplay
-            font.pixelSize: 17
+            font.pixelSize: Theme.hk ? 18 : 17
             font.bold: true
-            color: clockRoot.lit ? "#ffffff" : Theme.hudText
+            color: clockRoot.lit || Theme.hk ? "#ffffff" : Theme.hudText
         }
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 1
             text: clockRoot.dateStr
-            font.family: Theme.fontUi
-            font.pixelSize: 10
+            font.family: Theme.hk ? Theme.fontDisplay : Theme.fontUi
+            font.pixelSize: Theme.hk ? 11 : 10
             font.bold: true
             font.letterSpacing: 1.5
             color: Theme.hudTextDim
         }
 
         Rule {
+            visible: !arms.ready
             anchors.verticalCenter: parent.verticalCenter
             width: clockRoot.compact ? 26 : 70
             opacity: clockRoot.lit ? 1 : 0.8
+        }
+
+        Image {
+            visible: arms.ready
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: 2
+            width: arms.width
+            height: arms.height
+            source: arms.source
+            sourceClipRect: Qt.rect(218, 28, 148, 28)
+            mipmap: true
+            opacity: arms.opacity
         }
     }
 

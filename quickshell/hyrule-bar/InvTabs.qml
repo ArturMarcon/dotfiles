@@ -3,7 +3,8 @@ import QtQuick
 // The inventory's category strip: a cream band of place icons between Q and E
 // (the game's L and R). The open place sits on a dark tile with its name in
 // a bubble above, like the game's tab label. Files dropped on a tab go to
-// that place (on the Trash, to the Trash).
+// that place (on the Trash, to the Trash). Hallownest leaves the band out:
+// pale marks on the black, the open one held in the inventory's cursor.
 Item {
     id: strip
     property var places: []
@@ -26,7 +27,7 @@ Item {
         width: tabs.width + 2 * 46
         height: strip.tabSize + 10
         radius: 6
-        color: Theme.invCream
+        color: Theme.hk ? "transparent" : Theme.invCream
 
         InvKeycap {
             anchors.left: parent.left
@@ -59,8 +60,17 @@ Item {
                     width: strip.tabSize
                     height: strip.tabSize
 
+                    HkCursor {
+                        visible: Theme.hk
+                        spread: 1
+                        hook: 11
+                        opacity: tab.active || tab.dropHot ? 1 : (tabArea.containsMouse ? 0.45 : 0)
+                        Behavior on opacity { NumberAnimation { duration: Theme.animDurationFast } }
+                    }
+
                     Rectangle {
                         anchors.fill: parent
+                        visible: !Theme.hk || tab.dropHot
                         radius: 6
                         color: tab.dropHot ? Theme.sheikahFill : tab.active ? Theme.invInk : (tabArea.containsMouse ? Theme.invCreamShade : "transparent")
                         border.width: tab.dropHot ? 2 : 0
@@ -73,7 +83,8 @@ Item {
                         name: tab.modelData.glyph
                         size: Math.round(strip.tabSize * 0.6)
                         weight: 2.4
-                        color: tab.dropHot ? Theme.sheikah : tab.active ? Theme.invCream : Theme.invInkSoft
+                        color: tab.dropHot ? Theme.sheikah : tab.active ? Theme.invCream
+                            : (Theme.hk ? (tabArea.containsMouse ? Theme.hudText : Theme.hudTextDim) : Theme.invInkSoft)
                     }
 
                     MouseArea {
@@ -132,6 +143,7 @@ Item {
         Behavior on x { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
 
         Rectangle {
+            visible: !Theme.hk
             width: parent.width
             height: strip.bubbleHeight
             radius: height / 2
@@ -142,6 +154,7 @@ Item {
 
         // Pointer down to the tab
         Rectangle {
+            visible: !Theme.hk
             x: parent.width / 2 - 5
             y: strip.bubbleHeight - 6
             width: 10
@@ -157,9 +170,9 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: bubble.visible ? strip.places[strip.current].name : ""
             font.family: Theme.fontDisplay
-            font.pixelSize: 14
+            font.pixelSize: Theme.hk ? 16 : 14
             font.bold: true
-            color: Theme.invCream
+            color: Theme.hk ? "#ffffff" : Theme.invCream
         }
     }
 }

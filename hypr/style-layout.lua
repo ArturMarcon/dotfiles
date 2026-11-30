@@ -29,11 +29,11 @@ hl.config({
         },
         blur = {
             enabled    = true,
-            size       = 5,
-            passes     = 3,
+            size       = 2,
+            passes     = 2,
             vibrancy   = 1.0, -- max allowed is 1.0
-            contrast   = 1.5,
-            brightness = 1.0,
+            contrast   = 2.0,
+            brightness = 0.3,
         },
     },
 })

@@ -1,8 +1,8 @@
 import QtQuick
 import Quickshell
 
-// CPU usage as ten heart containers. Every heart is 10% of headroom and
-// load chips away at them a quarter (2.5%) at a time.
+// CPU usage as ten heart containers (ancient masks in Hallownest). Every heart
+// is 10% of headroom and load chips away at them a quarter (2.5%) at a time.
 Item {
     id: heartsRoot
     implicitWidth: hearts.width + 4
@@ -20,7 +20,7 @@ Item {
     Row {
         id: hearts
         anchors.centerIn: parent
-        spacing: 3
+        spacing: Theme.hk ? 2 : 3
         opacity: hover.hovered ? 0.25 : 1.0
         Behavior on opacity { NumberAnimation { duration: Theme.animDurationFast } }
 
@@ -28,8 +28,8 @@ Item {
             model: heartsRoot.heartCount
 
             HeartContainer {
-                width: 17
-                height: 16
+                width: Theme.hk ? 14 : 17
+                height: Theme.hk ? 18 : 16
                 fill: Math.max(0, Math.min(4, heartsRoot.quarters - index * 4)) / 4
                 pulsing: heartsRoot.lowHealth && index === heartsRoot.lastHeart
             }

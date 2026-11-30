@@ -7,6 +7,8 @@ import Qt.labs.folderlistmodel
 // Sheikah-blue check where the game shows effect icons; folders their item
 // count ("x12") in the corner, like a stack. Slots past the last item stay empty.
 // Folders take drops: they glow Sheikah blue while something is held over them.
+// Hallownest drops the slots: items lie on the black, the selected one held in
+// the inventory's cursor, and folders show their count as a big numeral.
 Item {
     id: slot
     property var item: null
@@ -45,11 +47,14 @@ Item {
         scale: slot.dropHot ? 1.06 : 1
         Behavior on scale { NumberAnimation { duration: Theme.animDurationFast; easing.type: Easing.OutBack } }
 
-        // Gold glow around the selected slot, breathing like the game's cursor
+        // Gold glow around the selected slot, breathing like the game's cursor.
+        // Only a couple of breaths, then it holds: a looping animation would
+        // redraw the whole window every frame, and Hyprland re-blur behind it
         Repeater {
             model: [{ m: -4, w: 3, o: 0.55 }, { m: -8, w: 4, o: 0.18 }]
 
             Rectangle {
+                visible: !Theme.hk
                 anchors.fill: parent
                 anchors.margins: modelData.m
                 radius: 6 - modelData.m
@@ -66,14 +71,25 @@ Item {
             property real level: 1
             SequentialAnimation on level {
                 running: slot.selected
-                loops: Animation.Infinite
+                loops: 2
                 NumberAnimation { to: 0.55; duration: 900; easing.type: Easing.InOutSine }
                 NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
             }
         }
 
+        // Hallownest: the inventory's cursor closes in on the selected item
+        HkCursor {
+            visible: Theme.hk
+            spread: slot.selected || slot.dropHot ? 2 : 7
+            hook: Math.max(12, slot.box * 0.2)
+            opacity: slot.selected || slot.dropHot ? 1 : (hover.hovered && slot.filled ? 0.45 : 0)
+            Behavior on opacity { NumberAnimation { duration: Theme.animDurationFast } }
+            Behavior on spread { NumberAnimation { duration: Theme.animDurationNormal; easing.type: Easing.OutBack } }
+        }
+
         Rectangle {
             id: base
+            visible: !Theme.hk
             anchors.fill: parent
             radius: 4
             color: slot.filled ? Theme.invSlot : Theme.invSlotEmpty
@@ -101,6 +117,7 @@ Item {
             anchors.margins: hasThumb ? 4 : slot.box * 0.12
             item: slot.item
             view: slot.view
+            previews: slot.view.showPreviews
             pixelSize: Math.round(slot.box * 1.5)
         }
 
@@ -147,17 +164,19 @@ Item {
             }
         }
 
-        // Stack count for folders
+        // Stack count for folders (Hallownest: a big numeral bottom-right, like the game's)
         Text {
             visible: slot.filled && slot.item.isDir && slot.stack > 0
-            anchors.left: parent.left
+            anchors.left: Theme.hk ? undefined : parent.left
+            anchors.right: Theme.hk ? parent.right : undefined
             anchors.bottom: parent.bottom
             anchors.leftMargin: 8
-            anchors.bottomMargin: 5
-            text: "x" + slot.stack
-            font.family: Theme.fontDisplay
-            font.pixelSize: 15
-            font.italic: true
+            anchors.rightMargin: 2
+            anchors.bottomMargin: Theme.hk ? -2 : 5
+            text: (Theme.hk ? "" : "x") + slot.stack
+            font.family: Theme.fontBook
+            font.pixelSize: Theme.hk ? Math.max(18, slot.box * 0.26) : 15
+            font.italic: !Theme.hk
             font.bold: true
             color: "#ffffff"
             style: Text.Outline
@@ -174,8 +193,8 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         text: slot.filled ? slot.item.name : ""
         elide: Text.ElideMiddle
-        font.family: Theme.fontDisplay
-        font.pixelSize: 12
+        font.family: Theme.hk ? Theme.fontBook : Theme.fontDisplay
+        font.pixelSize: Theme.hk ? 14 : 12
         font.bold: slot.selected
         color: slot.selected ? Theme.invCream : Theme.hudTextDim
         style: Text.Raised

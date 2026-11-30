@@ -20,6 +20,7 @@ Scope {
         property bool showHidden: false
         property int sortMode: 0
         property real zoom: 1
+        property bool showPreviews: true
 
         // The window can come back before the folder is restored; catch up
         onReloaded: {
@@ -89,6 +90,7 @@ Scope {
                 showHidden: persist.showHidden
                 sortMode: persist.sortMode
                 zoom: persist.zoom
+                showPreviews: persist.showPreviews
 
                 // Its starting values (Home, first item) would overwrite what's
                 // saved, so only write back once it has caught up
@@ -99,6 +101,7 @@ Scope {
                 onShowHiddenChanged: if (restored) persist.showHidden = showHidden
                 onSortModeChanged: if (restored) persist.sortMode = sortMode
                 onZoomChanged: if (restored) persist.zoom = zoom
+                onShowPreviewsChanged: if (restored) persist.showPreviews = showPreviews
 
                 Component.onCompleted: {
                     if (persist.path !== "") reveal(persist.select !== "" ? persist.select : persist.path, persist.select !== "");

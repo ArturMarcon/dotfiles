@@ -17,10 +17,26 @@ Item {
     // Inner slot, like an inventory cell
     Rectangle {
         anchors.fill: parent
+        visible: !Theme.hk
         radius: 8
         color: Theme.slotFill
         border.width: 1
         border.color: Theme.slotBorder
+    }
+
+    // Hallownest: open black, set apart from its neighbour by a thin fading
+    // rule like the inventory's columns
+    Rectangle {
+        visible: Theme.hk && card.x > 0
+        x: -width / 2 - 7
+        anchors.verticalCenter: parent.verticalCenter
+        width: 1
+        height: parent.height * 0.9
+        gradient: Gradient {
+            GradientStop { position: 0.0; color: "#00ffffff" }
+            GradientStop { position: 0.5; color: "#73ffffff" }
+            GradientStop { position: 1.0; color: "#00ffffff" }
+        }
     }
 
     Row {
@@ -39,7 +55,7 @@ Item {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: card.label
-            font.family: Theme.fontUi
+            font.family: Theme.hk ? Theme.fontDisplay : Theme.fontUi
             font.pixelSize: Theme.fontSizeSmall
             font.bold: true
             font.letterSpacing: 2.5

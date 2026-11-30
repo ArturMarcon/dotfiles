@@ -3,7 +3,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow>=10"]
 # ///
-"""Build the Hyrule XCursor theme into ~/.local/share/icons/Hyrule.
+"""Build the Hyrule XCursor theme into ~/.local/share/icons/Hyrule, or with
+--hallownest the Hallownest one (Hollow Knight) into ~/.local/share/icons/Hallownest:
+the same shapes in pale shell and void slate, with the Knight's mask on the pick.
 
 Each cursor is an SVG on a 32x32 grid, rendered with rsvg-convert at every
 nominal size and packed into XCursor files. Cursors not drawn here fall back
@@ -17,6 +19,7 @@ import pathlib
 import shutil
 import struct
 import subprocess
+import sys
 
 from PIL import Image
 
@@ -35,6 +38,21 @@ RED = "#a51c05"
 SHEIKAH = "#1386dc"
 SHEIKAH_GLOW = "#4fd2ff"
 
+HALLOWNEST = "--hallownest" in sys.argv
+NAME = "Hallownest" if HALLOWNEST else "Hyrule"
+if HALLOWNEST:
+    OUT = pathlib.Path.home() / ".local/share/icons/Hallownest"
+    # Pale shell over void slate; the mask is void black, waking soul-blue when clickable
+    FACE_LIGHT = "#fbfcff"
+    FACE = "#e6eaf2"
+    FACE_SHADE = "#b8c1d3"
+    BEVEL = "#4b5568"
+    BEVEL_DARK = "#20252f"
+    SIDE = "#8792a8"
+    RED = "#0b0e16"
+    SHEIKAH = "#3f6fb8"
+    SHEIKAH_GLOW = "#a9cbff"
+
 DEFS = f"""<defs>
   <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="1"/>
@@ -50,9 +68,9 @@ DEFS = f"""<defs>
   </filter>
   <linearGradient id="pickface" x1="0.85" y1="0" x2="0.3" y2="1">
     <stop offset="0" stop-color="{FACE_LIGHT}"/>
-    <stop offset="0.45" stop-color="#f2e7d6"/>
-    <stop offset="0.8" stop-color="#dcc0a0"/>
-    <stop offset="1" stop-color="#c9a37f"/>
+    <stop offset="0.45" stop-color="{'#eef1f7' if HALLOWNEST else '#f2e7d6'}"/>
+    <stop offset="0.8" stop-color="{'#c9d0de' if HALLOWNEST else '#dcc0a0'}"/>
+    <stop offset="1" stop-color="{'#a9b3c7' if HALLOWNEST else '#c9a37f'}"/>
   </linearGradient>
   <linearGradient id="face" x1="1" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="{FACE_LIGHT}"/>
@@ -89,7 +107,21 @@ def slab(path: str, transform: str = "", rounding: float = 2.6) -> str:
             f'<path d="{path}"{t} fill="url(#face)" stroke="url(#face)" stroke-width="{rounding}" stroke-linejoin="round"/>')
 
 
+# The Knight's mask (quickshell/hyrule-bar Glyph "mask", a 24-unit grid), with its
+# eyes cut out, centred where the Sheikah eye sits on the pick
+KNIGHT = ("M12 23.5C6.7 23.3 3.8 19.7 4.1 15.4C4.1 12.7 5.3 11 6.7 10.3C4.3 8.2 3.6 4.2 4.8 0C6.2 3.8 7.4 7 9.1 8.9"
+          "C10.9 8.5 13.1 8.5 14.9 8.9C16.6 7 17.8 3.8 19.2 0C20.4 4.2 19.7 8.2 17.3 10.3C18.7 11 19.9 12.7 19.9 15.4"
+          "C20.2 19.7 17.3 23.3 12 23.5z M7.4 16.3a1.55 3.4 0 1 0 3.1 0a1.55 3.4 0 1 0-3.1 0 "
+          "M13.5 16.3a1.55 3.4 0 1 0 3.1 0a1.55 3.4 0 1 0-3.1 0")
+
+
 def emblem(color: str) -> str:
+    if HALLOWNEST:
+        return f'<path d="{KNIGHT}" fill="{color}" transform="translate(166 138) rotate(-18) scale(5.6) translate(-12 -12)"/>'
+    return sheikah_eye(color)
+
+
+def sheikah_eye(color: str) -> str:
     """Sheikah eye on the reference grid: teardrop and stem, inner ring, an outer
     ring open on the right with a hook and crescent, a curl, three arrowheads.
     Strokes are a little heavier than the artwork so it survives at 24px."""
@@ -254,7 +286,8 @@ def main() -> None:
         shutil.rmtree(OUT)
     cursors = OUT / "cursors"
     cursors.mkdir(parents=True)
-    theme = "[Icon Theme]\nName=Hyrule\nComment=Glazed ceramic cursors with the Sheikah eye\nInherits=breeze_cursors\n"
+    comment = "Pale shell cursors with the Knight's mask" if HALLOWNEST else "Glazed ceramic cursors with the Sheikah eye"
+    theme = f"[Icon Theme]\nName={NAME}\nComment={comment}\nInherits=breeze_cursors\n"
     (OUT / "index.theme").write_text(theme)
     (OUT / "cursor.theme").write_text(theme)
 

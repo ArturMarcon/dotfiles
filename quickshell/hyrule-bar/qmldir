@@ -6,6 +6,8 @@ MenuEntry 1.0 MenuEntry.qml
 MenuFrame 1.0 MenuFrame.qml
 GlassPanel 1.0 GlassPanel.qml
 ItemSlot 1.0 ItemSlot.qml
+HkCursor 1.0 HkCursor.qml
+LoadingKnight 1.0 LoadingKnight.qml
 Rule 1.0 Rule.qml
 SheikahEye 1.0 SheikahEye.qml
 LitWheel 1.0 LitWheel.qml
@@ -41,3 +43,5 @@ InvDetails 1.0 InvDetails.qml
 InventoryView 1.0 InventoryView.qml
 InventoryWindow 1.0 InventoryWindow.qml
 InvPicker 1.0 InvPicker.qml
+singleton ThemeSwitcher 1.0 ThemeSwitcher.qml
+ThemeVeil 1.0 ThemeVeil.qml

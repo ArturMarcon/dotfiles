@@ -1,8 +1,8 @@
 import QtQuick
 
 // What the inventory shows for a file: its real thumbnail when there is one
-// (pictures, video frames, album covers, PDF first pages), otherwise painted
-// item art (see ItemArt). Media thumbnails are rendered once into
+// (pictures, video frames, album covers, PDF first pages), otherwise its kind's
+// drawn icon (icons/inventory), or painted item art (see ItemArt). Media thumbnails are rendered once into
 // ~/.cache/hyrule-inventory by scripts/inventory-ops.sh, and only loaded once
 // they exist, so missing ones never reach the Image.
 Item {
@@ -11,6 +11,7 @@ Item {
     property var view: null
     property int pixelSize: 256
     property bool crop: true
+    property bool previews: true        // false: always the kind's icon, never a thumbnail
 
     readonly property string kind: item ? item.kind : ""
     // Pictures load directly unless Qt can't read them (webp, heic, ... without
@@ -19,9 +20,10 @@ Item {
     readonly property string itemPath: item ? item.path : ""
     property bool undecodable: item !== null && foreignFormats.indexOf(item.suffix) >= 0
     readonly property bool rendered: kind === "video" || kind === "audio" || kind === "pdf" || undecodable
-    readonly property string renderName: rendered && view ? view.thumbName(item) : ""
+    readonly property string renderName: previews && rendered && view ? view.thumbName(item) : ""
     readonly property string renderState: renderName === "" ? "none" : view.thumbState(renderName)
-    readonly property string thumbFile: kind === "image" && !undecodable ? item.path
+    readonly property string thumbFile: !previews ? ""
+        : kind === "image" && !undecodable ? item.path
         : (renderState === "ready" ? view.thumbDir + "/" + renderName : "")
     readonly property bool hasThumb: thumbFile !== "" && thumb.status === Image.Ready
 
@@ -50,9 +52,21 @@ Item {
         }
     }
 
+    Image {
+        id: icon
+        anchors.fill: parent
+        source: img.view ? img.view.iconFor(img.item) : ""
+        sourceSize: Qt.size(img.pixelSize, img.pixelSize)
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
+        smooth: true
+        mipmap: true
+        visible: !img.hasThumb && status === Image.Ready
+    }
+
     ItemArt {
         anchors.fill: parent
         kind: img.view ? img.view.artFor(img.item) : "pouch"
-        visible: !img.hasThumb
+        visible: !img.hasThumb && icon.status !== Image.Ready
     }
 }

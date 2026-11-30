@@ -9,3 +9,4 @@ image_size=22
 no_actions=true
 hide_scroll=true
 gtk_dark=true
+style=/home/arturmarcon/.config/wofi/hyrule.css

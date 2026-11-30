@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// Workspaces as inventory slots, the focused one selected in Sheikah blue,
-// followed by the active window's title.
+// Workspaces as inventory slots, the focused one selected in Sheikah blue (the
+// inventory cursor in Hallownest), followed by the active window's title.
 Row {
     id: workspacesRoot
     spacing: 12
@@ -30,7 +30,7 @@ Row {
                     anchors.centerIn: parent
                     text: modelData.id > 0 ? modelData.id.toString() : "✧"
                     font.family: Theme.fontDisplay
-                    font.pixelSize: Theme.fontSizeMedium
+                    font.pixelSize: Theme.hk ? Theme.fontSizeLarge : Theme.fontSizeMedium
                     font.bold: true
                     color: slot.active ? "#ffffff" : (modelData.active || slot.hovered ? Theme.hudText : Theme.hudTextDim)
                     Behavior on color { ColorAnimation { duration: Theme.animDurationFast } }
@@ -48,9 +48,10 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         visible: workspacesRoot.showTitle
         width: Math.min(workspacesRoot.titleMaxWidth, implicitWidth)
-        text: (Hyprland.activeToplevel && Hyprland.activeToplevel.title) ? Hyprland.activeToplevel.title : "Wandering the wilds"
-        font.family: Theme.fontDisplay
-        font.pixelSize: Theme.fontSizeMedium
+        text: (Hyprland.activeToplevel && Hyprland.activeToplevel.title) ? Hyprland.activeToplevel.title
+            : (Theme.hk ? "Wandering Hallownest" : "Wandering the wilds")
+        font.family: Theme.hk ? Theme.fontBook : Theme.fontDisplay
+        font.pixelSize: Theme.hk ? Theme.fontSizeLarge : Theme.fontSizeMedium
         font.italic: true
         color: Theme.hudTextDim
         elide: Text.ElideRight

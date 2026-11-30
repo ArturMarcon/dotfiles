@@ -20,8 +20,12 @@
 # KDE color schemes, symlinked into ~/.local/share/color-schemes/
 !/color-schemes/
 # Cursor theme source; build.py installs it into ~/.local/share/icons/Hyrule
+# (and with --hallownest into ~/.local/share/icons/Hallownest)
 !/hyrule-cursor/
 !/kcminputrc
+
+# Which theme kitty shows: a link made by quickshell/hyrule-bar/scripts/theme-apply.sh
+/kitty/current-theme.conf
 
 # A yay build checkout, not config
 /hypr/yay/

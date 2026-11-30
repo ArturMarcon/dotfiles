@@ -1,6 +1,8 @@
 import QtQuick
 
 // An inventory slot from the game's menus: dark glass in a thin cream frame.
+// Hallownest has no slot frames: the inventory's selection cursor closes in
+// around the active slot, and shows faintly on hover.
 // `active` lights it in `accent` (Sheikah blue by default), like the selected slot;
 // `boost` adds light on top: about 0.7 for hover, more for a flash.
 Item {
@@ -30,6 +32,7 @@ Item {
         border.width: 3
         border.color: slot.accent
         opacity: slot.active ? Math.min(0.3, 0.14 * slot.boost) : 0
+        visible: !Theme.hk
     }
 
     // Halo around the selected slot
@@ -42,9 +45,34 @@ Item {
         border.color: slot.accent
         opacity: slot.active ? Math.min(1, 0.4 + 0.4 * slot.boost) : 0
         Behavior on opacity { NumberAnimation { duration: Theme.animDurationNormal } }
+        visible: !Theme.hk
+    }
+
+    // Hallownest: a filigree hook at each corner, a little further out on hover
+    HkCursor {
+        id: hkCursor
+        visible: Theme.hk && ready
+        spread: (slot.active ? 4 : 7) + slot.boost
+        hook: Math.max(7, Math.min(11, slot.height * 0.42))
+        opacity: slot.active ? 1 : (slot.hovered ? 0.55 : 0)
+        Behavior on opacity { NumberAnimation { duration: Theme.animDurationFast } }
+        Behavior on spread { NumberAnimation { duration: Theme.animDurationNormal; easing.type: Easing.OutBack } }
+    }
+
+    // ...or a soft pale glow, if the game's art isn't set up
+    Rectangle {
+        visible: Theme.hk && !hkCursor.ready
+        anchors.centerIn: parent
+        width: Math.max(parent.width, parent.height) + 6 + 2 * slot.boost
+        height: width
+        radius: width / 2
+        color: "#ffffff"
+        opacity: (slot.active ? 0.13 : (slot.hovered ? 0.07 : 0)) + 0.06 * slot.boost
+        Behavior on opacity { NumberAnimation { duration: Theme.animDurationFast } }
     }
 
     Rectangle {
+        visible: !Theme.hk
         anchors.fill: parent
         radius: slot.radius
         color: slot.active ? Qt.tint(slot.accentFill, Qt.rgba(slot.accent.r, slot.accent.g, slot.accent.b, Math.min(0.4, 0.18 * slot.boost)))

@@ -20,4 +20,6 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("awww-daemon")
   hl.exec_cmd("qs -p /home/arturmarcon/.config/quickshell/hyrule-bar/shell.qml")
   hl.exec_cmd(wallpaper)
+  -- Firefox's theme, in case a theme switch was still waiting for it to close at logout
+  hl.exec_cmd("python3 /home/arturmarcon/.config/quickshell/hyrule-bar/scripts/firefox-theme.py")
 end)

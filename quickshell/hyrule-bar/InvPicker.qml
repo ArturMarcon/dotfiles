@@ -83,6 +83,7 @@ Item {
                 spacing: 10
 
                 Rule {
+                    flank: true
                     Layout.fillWidth: true
                     fadeLeft: true
                 }
@@ -97,6 +98,7 @@ Item {
                 }
 
                 Rule {
+                    flank: true
                     Layout.fillWidth: true
                 }
             }
@@ -106,7 +108,7 @@ Item {
                 text: picker.subtitle
                 elide: Text.ElideMiddle
                 horizontalAlignment: Text.AlignHCenter
-                font.family: Theme.fontDisplay
+                font.family: Theme.fontBook
                 font.pixelSize: 13
                 font.italic: true
                 color: Theme.hudTextDim

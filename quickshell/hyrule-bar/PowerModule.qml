@@ -13,6 +13,7 @@ Item {
     height: implicitHeight
 
     property var barWindow: null
+    readonly property string lockCmd: "qs -p /home/arturmarcon/.config/quickshell/hyrule-lock/shell.qml || loginctl lock-session &"
     property bool popupOpen: false
     property double lastCloseTime: 0
 
@@ -63,12 +64,17 @@ Item {
         MenuFrame {
             id: restMenu
             anchors.fill: parent
-            title: "Rest"
+            title: Theme.hk ? "Bench" : "Rest"
             subtitle: "Session & power"
 
             Repeater {
-                model: [
-                    { title: "Stasis", subtitle: "Lock the session", icon: "lock", cmd: "qs -p /home/arturmarcon/.config/quickshell/hyrule-lock/shell.qml || loginctl lock-session &", color: Theme.sheikah },
+                model: Theme.hk ? [
+                    { title: "Rest", subtitle: "Lock the session", icon: "bench", art: "hud/knight.png", cmd: powerRoot.lockCmd, color: Theme.sheikah },
+                    { title: "Dream", subtitle: "Suspend", icon: "moon", art: "menu/dream.png", cmd: "systemctl suspend &", color: Theme.amber },
+                    { title: "Rise Again", subtitle: "Reboot", icon: "restore", art: "menu/kingsoul.png", cmd: "systemctl reboot &", color: Theme.heartLight },
+                    { title: "Embrace the Void", subtitle: "Power off", icon: "power", art: "menu/void-heart.png", cmd: "systemctl poweroff &", color: Theme.crimson }
+                ] : [
+                    { title: "Stasis", subtitle: "Lock the session", icon: "lock", cmd: powerRoot.lockCmd, color: Theme.sheikah },
                     { title: "Rest by the Fire", subtitle: "Suspend", icon: "campfire", cmd: "systemctl suspend &", color: Theme.amber },
                     { title: "Blood Moon", subtitle: "Reboot", icon: "blood-moon", cmd: "systemctl reboot &", color: Theme.heartLight },
                     { title: "Depart", subtitle: "Power off", icon: "power", cmd: "systemctl poweroff &", color: Theme.crimson }
@@ -78,6 +84,7 @@ Item {
                     title: modelData.title
                     subtitle: modelData.subtitle
                     icon: modelData.icon
+                    art: modelData.art || ""
                     accent: modelData.color
                     onActivated: {
                         procPower.command = ["bash", "-c", modelData.cmd];

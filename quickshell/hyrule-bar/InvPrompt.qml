@@ -26,7 +26,7 @@ Item {
             font.family: Theme.fontDisplay
             font.pixelSize: 13
             font.bold: true
-            color: Theme.invInk
+            color: Theme.hk ? Theme.hudText : Theme.invInk
         }
     }
 

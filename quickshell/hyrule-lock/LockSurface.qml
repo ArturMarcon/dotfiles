@@ -18,15 +18,16 @@ Item {
 
     readonly property string message: {
         if (!lock) return "";
-        if (lock.unlocking) return "Welcome back. The path is open.";
+        if (lock.unlocking) return Theme.hk ? "You rise from the bench. Hallownest awaits." : "Welcome back. The path is open.";
         if (lock.lockoutRemaining > 0) {
             var s = lock.lockoutRemaining;
-            return "You're out of hearts. Rest a while and try again in "
+            return (Theme.hk ? "Your masks are shattered. Rest at the bench and try again in " : "You're out of hearts. Rest a while and try again in ")
                 + Math.floor(s / 60) + ":" + (s % 60).toString().padStart(2, '0') + ".";
         }
         if (lock.failed) {
             var left = lock.heartsShown;
-            return "That's not it. You took damage — " + left + (left === 1 ? " heart" : " hearts") + " left.";
+            var unit = Theme.hk ? (left === 1 ? " mask" : " masks") : (left === 1 ? " heart" : " hearts");
+            return (Theme.hk ? "That's not it. A mask cracks — " : "That's not it. You took damage — ") + left + unit + " left.";
         }
         return "";
     }
@@ -48,7 +49,9 @@ Item {
         Image {
             id: bgImage
             anchors.fill: parent
-            source: "file://" + surface.wallDir + (surface.portrait ? "botw-vertical.jpg" : "botw-lock.jpg")
+            source: "file://" + surface.wallDir + (Theme.hk
+                ? (surface.portrait ? "hallownest-vertical.jpg" : "hallownest-lock.jpg")
+                : (surface.portrait ? "botw-vertical.jpg" : "botw-lock.jpg"))
             fillMode: Image.PreserveAspectCrop
             visible: false
         }
@@ -121,8 +124,8 @@ Item {
                 centerRadius: Math.max(surface.width, surface.height) * 0.7
                 focalX: centerX
                 focalY: centerY
-                GradientStop { position: 0.45; color: "#00e0404f" }
-                GradientStop { position: 1.0; color: "#d9b01e2c" }
+                GradientStop { position: 0.45; color: Theme.hk ? "#00f2f4fa" : "#00e0404f" }
+                GradientStop { position: 1.0; color: Theme.hk ? "#d9080a12" : "#d9b01e2c" }
             }
             startX: 0; startY: 0
             PathLine { x: surface.width; y: 0 }
@@ -393,7 +396,7 @@ Item {
                 radius: parent.radius - 4 * surface.ui
                 color: "transparent"
                 border.width: 1
-                border.color: surface.lock && surface.lock.failed ? "#80e0404f" : "#0deef3d6"
+                border.color: surface.lock && surface.lock.failed ? (Theme.hk ? "#80f0803c" : "#80e0404f") : "#0deef3d6"
                 Behavior on border.color { ColorAnimation { duration: Theme.animDurationNormal } }
             }
         }
@@ -546,7 +549,7 @@ Item {
             "Super + F toggles fullscreen. Super + V lets a window float.",
             "Print captures the screen. Shift + Print grabs a region, Alt + Print a window.",
             "Super + Q closes the focused window.",
-            "Hover the hearts on the bar to see the exact CPU load.",
+            Theme.hk ? "Hover the masks on the bar to see the exact CPU load." : "Hover the hearts on the bar to see the exact CPU load.",
             "A wrong password costs a heart. Lose all " + (surface.lock ? surface.lock.maxHearts : 3)
                 + " and you must rest for " + surface.restLength + "."
         ]

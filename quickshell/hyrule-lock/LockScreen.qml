@@ -178,10 +178,26 @@ Scope {
         WlSessionLockSurface {
             color: "black"
 
-            LockSurface {
+            // Hyrule's forest, or Hallownest's title screen
+            Loader {
                 anchors.fill: parent
-                lock: root
+                focus: true
+                sourceComponent: Theme.hk ? titleSurface : forestSurface
             }
+        }
+    }
+
+    Component {
+        id: forestSurface
+        LockSurface {
+            lock: root
+        }
+    }
+
+    Component {
+        id: titleSurface
+        TitleSurface {
+            lock: root
         }
     }
 }

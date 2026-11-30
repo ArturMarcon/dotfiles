@@ -17,6 +17,10 @@ Item {
     Behavior on color { enabled: glyph.fadeColor; ColorAnimation { duration: Theme.animDurationFast } }
 
     readonly property var icons: ({
+        // Hallownest: a horned mask with its eyes cut out (wound the other way)
+        "mask":        { s: "", f: "M12 23.5C6.7 23.3 3.8 19.7 4.1 15.4C4.1 12.7 5.3 11 6.7 10.3C4.3 8.2 3.6 4.2 4.8 0C6.2 3.8 7.4 7 9.1 8.9C10.9 8.5 13.1 8.5 14.9 8.9C16.6 7 17.8 3.8 19.2 0C20.4 4.2 19.7 8.2 17.3 10.3C18.7 11 19.9 12.7 19.9 15.4C20.2 19.7 17.3 23.3 12 23.5z M7.4 16.3a1.55 3.4 0 1 0 3.1 0a1.55 3.4 0 1 0-3.1 0 M13.5 16.3a1.55 3.4 0 1 0 3.1 0a1.55 3.4 0 1 0-3.1 0" },
+        // A bench, for resting (locking) in Hallownest
+        "bench":       { s: "M3.5 13.5h17 M5 13.5v6 M19 13.5v6 M5.5 9.5h13 M6.5 9.5V6.5 M17.5 9.5V6.5 M12 9.5V5.5 M4.5 6a7.5 3 0 0 1 15 0", f: "" },
         "slate":       { s: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 5.5l5 6.5-5 6.5-5-6.5z", f: "M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0" },
         "sun":         { s: "M12 2.5v2 M12 19.5v2 M4.6 4.6l1.4 1.4 M18 18l1.4 1.4 M2.5 12h2 M19.5 12h2 M4.6 19.4l1.4-1.4 M18 6l1.4-1.4", f: "M7.5 12a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0" },
         "moon":        { s: "", f: "M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" },

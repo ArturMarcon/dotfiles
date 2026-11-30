@@ -1,16 +1,29 @@
 import QtQuick
 
 // The cream strip along the bottom of the inventory, printed with the game's
-// faint swirl pattern.
+// faint swirl pattern. Hallownest keeps only a fading rule above the prompts.
 Rectangle {
     id: band
     default property alias content: holder.data
 
-    color: Theme.invCream
+    color: Theme.hk ? "transparent" : Theme.invCream
     radius: 6
+
+    Rectangle {
+        visible: Theme.hk
+        width: parent.width
+        height: 1
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0.0; color: "#00ffffff" }
+            GradientStop { position: 0.5; color: "#80ffffff" }
+            GradientStop { position: 1.0; color: "#00ffffff" }
+        }
+    }
 
     Canvas {
         id: swirls
+        visible: !Theme.hk
         anchors.fill: parent
         opacity: 0.55
         onWidthChanged: requestPaint()

@@ -119,7 +119,7 @@ Item {
         anchors.top: parent.top
         height: Math.min(parent.height * 0.5, width * 0.9)
 
-        // Item art floats in a warm glow over a soft shadow
+        // Item art floats in a warm glow (pale soul light in Hallownest) over a soft shadow
         Shape {
             id: glow
             visible: details.item !== null && !shown.hasThumb && !details.textual
@@ -137,9 +137,9 @@ Item {
                     centerRadius: glow.width / 2
                     focalX: centerX
                     focalY: centerY
-                    GradientStop { position: 0.0; color: "#38f6d36b" }
-                    GradientStop { position: 0.45; color: "#12f6d36b" }
-                    GradientStop { position: 1.0; color: "#00f6d36b" }
+                    GradientStop { position: 0.0; color: Theme.hk ? "#2ee6ecf8" : "#38f6d36b" }
+                    GradientStop { position: 0.45; color: Theme.hk ? "#0fe6ecf8" : "#12f6d36b" }
+                    GradientStop { position: 1.0; color: Theme.hk ? "#00e6ecf8" : "#00f6d36b" }
                 }
 
                 PathAngleArc {
@@ -269,7 +269,7 @@ Item {
             visible: details.item === null
             anchors.centerIn: parent
             text: "Nothing to show"
-            font.family: Theme.fontDisplay
+            font.family: Theme.fontBook
             font.pixelSize: 15
             font.italic: true
             color: Theme.hudTextDim
@@ -287,8 +287,9 @@ Item {
         anchors.topMargin: 14
         height: Math.min(parent.height - stage.height - 14, info.implicitHeight + 36)
         radius: 8
-        color: Theme.invPanel
-        border.width: 1
+        // Hallownest sets the description straight on the black, as the game does
+        color: Theme.hk ? "transparent" : Theme.invPanel
+        border.width: Theme.hk ? 0 : 1
         border.color: Theme.invSlotBorder
         clip: true
 
@@ -341,7 +342,7 @@ Item {
                 Layout.fillWidth: true
                 text: details.item ? details.view.flavor(details.item) : ""
                 wrapMode: Text.Wrap
-                font.family: Theme.fontDisplay
+                font.family: Theme.fontBook
                 font.pixelSize: 14
                 font.italic: true
                 color: Theme.hudTextDim

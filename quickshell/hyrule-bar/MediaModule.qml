@@ -46,8 +46,8 @@ Item {
                 var title = mediaRoot.activePlayer.trackTitle || "Unknown track";
                 return artist ? (artist + " · " + title) : title;
             }
-            font.family: Theme.fontDisplay
-            font.pixelSize: Theme.fontSizeSmall + 1
+            font.family: Theme.hk ? Theme.fontBook : Theme.fontDisplay
+            font.pixelSize: Theme.hk ? Theme.fontSizeMedium + 1 : Theme.fontSizeSmall + 1
             font.italic: true
             color: hover.hovered ? Theme.hudText : Theme.hudTextDim
             elide: Text.ElideRight

@@ -193,8 +193,8 @@ GlassPanel {
                 width: parent.width
                 wrapMode: Text.WordWrap
                 text: calendar.error !== "" ? calendar.error
-                    : (calendar.configured ? "Nothing planned. The wilds await." : "Add a calendar link to ~/.local/share/hyrule-bar/calendars.txt")
-                font.family: Theme.fontDisplay
+                    : (calendar.configured ? (Theme.hk ? "Nothing planned. Hallownest sleeps." : "Nothing planned. The wilds await.") : "Add a calendar link to ~/.local/share/hyrule-bar/calendars.txt")
+                font.family: Theme.fontBook
                 font.pixelSize: Theme.fontSizeSmall
                 font.italic: true
                 color: calendar.error !== "" ? Theme.heartLight : Theme.hudTextDim
@@ -232,6 +232,7 @@ GlassPanel {
             spacing: 10
 
             Rule {
+                flank: true
                 anchors.verticalCenter: parent.verticalCenter
                 width: 54
                 fadeLeft: true
@@ -247,6 +248,7 @@ GlassPanel {
             }
 
             Rule {
+                flank: true
                 anchors.verticalCenter: parent.verticalCenter
                 width: 54
             }

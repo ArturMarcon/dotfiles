@@ -140,7 +140,24 @@ Canvas {
         }
     }
 
+    // In Hallownest the heart is an ancient mask (same outline as the bar's):
+    // a rounded dome narrowing to the chin
+    function traceMask(ctx) {
+        var w = width, h = height;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, h * 0.97);
+        ctx.bezierCurveTo(w * 0.3, h * 0.9, w * 0.13, h * 0.68, w * 0.13, h * 0.44);
+        ctx.bezierCurveTo(w * 0.13, h * 0.19, w * 0.3, h * 0.03, w * 0.5, h * 0.03);
+        ctx.bezierCurveTo(w * 0.7, h * 0.03, w * 0.87, h * 0.19, w * 0.87, h * 0.44);
+        ctx.bezierCurveTo(w * 0.87, h * 0.68, w * 0.7, h * 0.9, w * 0.5, h * 0.97);
+        ctx.closePath();
+    }
+
     function trace(ctx) {
+        if (Theme.hk) {
+            traceMask(ctx);
+            return;
+        }
         var w = width, h = height;
         ctx.beginPath();
         ctx.moveTo(w * 0.5, h * 0.93);
@@ -179,10 +196,20 @@ Canvas {
             ctx.fillStyle = grad;
             ctx.fill();
 
-            ctx.beginPath();
-            ctx.ellipse(width * 0.17, height * 0.17, width * 0.2, height * 0.16);
-            ctx.fillStyle = Qt.rgba(1, 1, 1, 0.55);
-            ctx.fill();
+            if (Theme.hk) {
+                // The mask's eyes
+                ctx.fillStyle = Theme.heartRim;
+                [0.36, 0.64].forEach(x => {
+                    ctx.beginPath();
+                    ctx.ellipse(width * (x - 0.1), height * 0.34, width * 0.2, height * 0.36);
+                    ctx.fill();
+                });
+            } else {
+                ctx.beginPath();
+                ctx.ellipse(width * 0.17, height * 0.17, width * 0.2, height * 0.16);
+                ctx.fillStyle = Qt.rgba(1, 1, 1, 0.55);
+                ctx.fill();
+            }
 
             // Healing light on the quarters that came back
             if (glow > 0) {

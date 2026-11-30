@@ -94,6 +94,7 @@ Item {
                 spacing: 10
 
                 Rule {
+                    flank: true
                     Layout.fillWidth: true
                     fadeLeft: true
                 }
@@ -108,6 +109,7 @@ Item {
                 }
 
                 Rule {
+                    flank: true
                     Layout.fillWidth: true
                 }
             }
