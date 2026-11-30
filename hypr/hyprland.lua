@@ -9,7 +9,7 @@ require("environment")
 
 -- nvidia gpu settings
 -- source = ~/.config/hypr/nvidia.conf
--- require("nvidia")
+require("nvidia")
 
 -- monitor configuration
 -- source = ~/.config/hypr/monitors.conf
